@@ -1,0 +1,151 @@
+<view class="screen {{large ? 'large' : ''}}">
+  <view class="top">
+    <text wx:if="{{demo}}">社区试用 · 请使用虚构资料</text>
+    <text wx:else>社区兴趣与互助</text>
+    <button class="secondary compact" bindtap="largeText">{{large ? '标准字号' : '大字模式'}}</button>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{inviteDetails}}" class="card">
+    <view class="heading">朋友邀您参加</view>
+    <view>{{inviteDetails.title}} · {{inviteDetails.when}}</view>
+    <view class="muted">{{inviteDetails.location}} · {{inviteDetails.fee}}</view>
+    <button wx:if="{{state.member.status === 'verified'}}" bindtap="acceptInvite" disabled="{{busy}}">接受邀请</button>
+  </view>
+  <block wx:if="{{!logged}}">
+    <view class="hero">
+      <view class="title">和同好一起参加活动</view>
+      <view>同好同行向年满60周岁的社区朋友开放。</view>
+      <image mode="aspectFill" src="/assets/community.webp" class="cover"></image>
+    </view>
+    <view wx:if="{{demo}}" class="card">
+      <view class="heading">选择试用身份</view>
+      <button disabled="{{busy}}" bindtap="signIn" data-account="lin">林阿姨 · 成员</button>
+      <button disabled="{{busy}}" bindtap="signIn" data-account="zhao">赵叔叔 · 群主</button>
+      <button disabled="{{busy}}" bindtap="signIn" data-account="new" class="secondary">新成员 · 试注册</button>
+    </view>
+    <button wx:else disabled="{{busy}}" bindtap="signIn">微信登录</button>
+  </block>
+  <view wx:elif="{{!state}}" class="card">正在读取社区数据…<button class="secondary" bindtap="refresh">刷新</button></view>
+  <block wx:elif="{{!state.member}}">
+    <view class="hero"><view class="title">登记社区成员</view><view>填写称呼与出生日期。正式试点还需社区服务台现场核验年龄。</view></view>
+    <form class="card" bindsubmit="register">
+      <view class="label">怎么称呼您</view><input name="name" maxlength="20" placeholder="例如 王阿姨"/>
+      <view class="label">出生日期</view>
+      <picker mode="date" start="1895-01-01" value="{{birthday || '1960-01-01'}}" bindchange="birthday"><view class="control">{{birthday || '请选择出生日期'}}</view></picker>
+      <checkbox-group bindchange="consents"><label class="check"><checkbox value="yes"/>我同意登记用于社区参与和年龄核验。出生日期仅用于判断年龄。</label></checkbox-group>
+      <checkbox-group bindchange="pointsConsent"><label class="check"><checkbox value="yes" checked="{{optIn}}"/>我愿意参加同好积分</label></checkbox-group>
+      <button form-type="submit" disabled="{{busy}}">提交登记</button>
+    </form>
+  </block>
+  <view wx:elif="{{state.member.status !== 'verified'}}" class="hero">
+    <view class="title">等待社区核龄</view><view>请到社区服务台现场证明年满60周岁，办理后即可参加。</view>
+    <button bindtap="refresh" disabled="{{busy}}">刷新核验状态</button>
+  </view>
+  <block wx:else>
+    <view class="nav" aria-role="navigation">
+      <button wx:for="{{tabs}}" wx:key="id" data-tab="{{item.id}}" bindtap="switchTab" class="{{item.id === tab ? 'selected' : 'secondary'}}">{{item.name}}</button>
+    </view>
+    <block wx:if="{{tab === 'events'}}">
+      <view class="hero"><view class="title">{{state.member.name}}，想参加什么？</view><view>线上活动免费，线下活动按实际成本分担。</view></view>
+      <view class="heading">近期活动</view>
+      <view wx:if="{{!events.length}}" class="card muted">暂时没有可报名的活动。</view>
+      <view class="card {{accepted === item.id ? 'featured' : ''}}" wx:for="{{events}}" wx:key="id">
+        <view class="pill">{{item.online ? '线上' : '线下'}}{{accepted === item.id ? ' · 好友邀约' : ''}}</view>
+        <view class="heading">{{item.title}}</view><view>{{item.when}} · {{item.location}}</view>
+        <view class="price">{{item.fee}} · 剩 {{item.remaining}} 位</view>
+        <view wx:if="{{item.booked}}" class="muted">您已报名，可在我的报名查看。</view>
+        <block wx:elif="{{item.remaining}}">
+          <checkbox-group wx:if="{{item.canUsePoints}}" data-id="{{item.id}}" bindchange="usePoints">
+            <label class="check"><checkbox value="yes" checked="{{usePoints[item.id]}}"/>预留100分，最高减{{item.maxSubsidy}}</label>
+          </checkbox-group>
+          <button data-id="{{item.id}}" bindtap="book" disabled="{{busy}}">报名参加</button>
+        </block>
+        <view wx:else class="muted">本场已满</view>
+        <button data-id="{{item.id}}" bindtap="makeInvite" class="secondary" disabled="{{busy}}">约朋友参加</button>
+        <view wx:if="{{card.event === item.id}}" class="invite">
+          <view>活动邀请码 {{card.code}}</view>
+          <button class="secondary" data-code="{{card.code}}" bindtap="copyCode">复制邀请码</button>
+          <button open-type="share" data-code="{{card.code}}">发给微信好友</button>
+        </view>
+      </view>
+      <form class="card" bindsubmit="acceptInvite"><view class="heading">有好友的邀请码？</view>
+        <input name="code" value="{{invite}}" maxlength="32" placeholder="请输入邀请码"/>
+        <button class="secondary" form-type="submit" disabled="{{busy}}">接受邀请</button>
+      </form>
+    </block>
+    <block wx:elif="{{tab === 'groups'}}">
+      <view class="hero"><view class="title">同好群</view><view>找一起活动的朋友，也可以发起自己的群。</view></view>
+      <view class="card" wx:for="{{groups}}" wx:key="id">
+        <view class="heading">{{item.name}}</view><view class="muted">{{item.topic}} · {{item.size}} 位成员 · {{item.statusLabel}}</view>
+        <view>{{item.description}}</view>
+        <button wx:if="{{!item.joined}}" data-id="{{item.id}}" class="secondary" bindtap="joinGroup" disabled="{{busy}}">加入同好群</button>
+        <button wx:if="{{item.isOwner && item.state === 'active'}}" data-id="{{item.id}}" class="secondary" bindtap="showPublish">{{group === item.id ? '收起活动表单' : '发布活动'}}</button>
+        <form wx:if="{{group === item.id}}" bindsubmit="publish">
+          <view class="label">活动名称</view><input name="title" maxlength="34"/>
+          <view class="label">集合地点或线上参加方式</view><input name="location" maxlength="80"/>
+          <view class="label">开始日期和时间（北京时间）</view>
+          <picker mode="date" bindchange="eventDay"><view class="control">{{day || '请选择日期'}}</view></picker>
+          <picker mode="time" bindchange="eventTime"><view class="control">{{time || '请选择时间'}}</view></picker>
+          <view class="label">时长（分钟）</view><input type="number" name="duration" value="90"/>
+          <view class="label">名额</view><input type="number" name="capacity" value="12"/>
+          <checkbox-group bindchange="modeChange"><label class="check"><checkbox value="yes" checked="{{online}}"/>线上活动，免费参加</label></checkbox-group>
+          <block wx:if="{{!online}}"><view class="label">预计每人分摊（元）</view><input type="digit" name="estimate" value="0"/></block>
+          <button form-type="submit" disabled="{{busy}}">发布这场活动</button>
+        </form>
+      </view>
+      <form class="card" bindsubmit="groupSave"><view class="heading">创建同好群</view>
+        <view class="label">群名</view><input name="name" maxlength="26"/>
+        <view class="label">兴趣</view><input name="topic" maxlength="20"/>
+        <view class="label">简介</view><textarea name="description" maxlength="140" auto-height></textarea>
+        <button form-type="submit" disabled="{{busy}}">提交建群申请</button>
+      </form>
+    </block>
+    <block wx:elif="{{tab === 'points'}}">
+      <view class="hero gold">
+        <view class="title">我的同好积分</view>
+        <view class="stats">
+          <view><text class="balance">{{state.wallet.available}}</text><text>可用</text></view>
+          <view><text class="balance">{{state.wallet.locked}}</text><text>已预留</text></view>
+          <view><text class="balance">{{state.wallet.pending}}</text><text>待复核</text></view>
+        </view>
+      </view>
+      <view class="heading">积分兑换</view>
+      <view wx:if="{{!goods.length}}" class="card muted">社区暂未发布可兑换权益。</view>
+      <view wx:for="{{goods}}" wx:key="id" class="card">
+        <image class="cover" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill"></image>
+        <view class="heading">{{item.title}}</view><view class="price">{{item.points}} 分 · 剩 {{item.stock}} 份</view>
+        <view class="muted">{{item.pickup}}</view>
+        <button wx:if="{{item.canRedeem}}" bindtap="reserve" data-id="{{item.id}}" disabled="{{busy}}">预留兑换</button>
+        <view wx:else class="muted">{{item.stock ? '暂不可兑换' : '已领完'}}</view>
+      </view>
+      <view class="heading">我的兑换</view>
+      <view wx:if="{{!orders.length}}" class="card muted">暂无兑换</view>
+      <view wx:for="{{orders}}" wx:key="id" class="card">
+        <view class="heading">{{item.label}}</view><view>{{item.stateLabel}} · {{item.points}}分</view>
+        <block wx:if="{{item.state === 'reserved'}}"><view class="price">领取码 {{item.id}}</view><view>{{item.pickup}}</view>
+          <button class="secondary" bindtap="copyCode" data-code="{{item.id}}">复制领取码</button>
+          <button class="secondary" bindtap="cancelOrder" data-id="{{item.id}}" disabled="{{busy}}">取消并解锁积分</button>
+        </block>
+      </view>
+      <view class="card"><view class="heading">积分明细</view>
+        <view wx:if="{{!history.length}}" class="muted">暂无积分记录</view>
+        <view class="row" wx:for="{{history}}" wx:key="key">{{item.label}} · {{item.text}}分 · {{item.when}}</view>
+      </view>
+      <view class="card"><view class="heading">邀约记录</view>
+        <view wx:if="{{!referrals.length}}" class="muted">暂无已接受的邀请</view>
+        <view class="row" wx:for="{{referrals}}" wx:key="id">{{item.stateLabel}}</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="hero"><view class="title">我的报名</view><view>查看签到、个人分担和机构补贴。</view></view>
+      <view wx:if="{{!bookings.length}}" class="card muted">您暂时没有报名。</view>
+      <view class="card" wx:for="{{bookings}}" wx:key="id">
+        <view class="heading">{{item.title}}</view><view>{{item.when}} · {{item.location}}</view>
+        <view class="pill">{{item.stateLabel}}</view><view>{{item.billingText || item.estimateText}}</view>
+        <view wx:if="{{item.cash}}" class="price">{{item.cash}}</view>
+        <button wx:if="{{item.canCancel}}" bindtap="cancelBooking" class="secondary" data-id="{{item.id}}" disabled="{{busy}}">取消报名</button>
+      </view>
+    </block>
+  </block>
+  <button wx:if="{{logged}}" class="secondary signout" bindtap="signOut" disabled="{{busy}}">退出当前身份</button>
+</view>

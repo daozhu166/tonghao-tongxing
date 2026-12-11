@@ -1,0 +1,36 @@
+page { background: #f5f3eb; color: #203c32; }
+.screen { font-size: 34rpx; line-height: 1.5; padding: 24rpx 24rpx 48rpx; }
+.large { font-size: 42rpx; }
+.hero, .card { border-radius: 21rpx; padding: 26rpx; margin: 20rpx 0; overflow-wrap: break-word; }
+.hero { background: #e3ede4; }
+.hero.gold { background: #f4e3ae; }
+.card { background: #fffefa; border: 1rpx solid #d0d9cd; }
+.card.featured { border: 4rpx solid #38705a; }
+.title { font-size: 1.45em; font-weight: 750; line-height: 1.2; margin-bottom: 12rpx; }
+.heading { font-size: 1.13em; font-weight: 720; margin: 7rpx 0 10rpx; }
+.top, .stats { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; flex-wrap: wrap; }
+.top { font-size: .86em; }
+.stats { justify-content: flex-start; gap: 36rpx; }
+.balance { font-weight: 760; font-size: 1.35em; display: block; }
+.cover { width: 100%; height: 235rpx; display: block; border-radius: 15rpx; margin-top: 16rpx; }
+.card .cover { height: 220rpx; margin: 0 0 14rpx; }
+.muted { color: #4d625a; margin-top: 5rpx; }
+.price { font-weight: 730; margin: 10rpx 0; }
+.pill { display: inline-block; color: #174a3a; background: #e7efe6; border-radius: 10rpx; padding: 2rpx 13rpx; font-size: .86em; }
+button { display: block; margin: 14rpx 0 0; white-space: normal; font-size: 1em; line-height: 1.3; min-height: 88rpx; padding: 16rpx 15rpx;
+  background: #225443; color: white; border-radius: 13rpx; box-sizing: border-box; font-weight: 650; }
+button::after { border: 0; }
+button[disabled] { opacity: .63; }
+button.secondary { color: #234f41; background: #fffefa; border: 1rpx solid #8aa597; }
+button.compact { min-height: 70rpx; font-size: .92em; margin: 0; }
+.nav { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7rpx; }
+.nav button { padding: 9rpx 3rpx; margin: 0; font-size: .85em; }
+.label { font-weight: 650; margin: 15rpx 0 5rpx; }
+input, textarea, .control { width: 100%; box-sizing: border-box; border: 1rpx solid #8aa597; background: white;
+  border-radius: 12rpx; min-height: 86rpx; padding: 12rpx 14rpx; font-size: 1em; }
+.control { margin: 6rpx 0; }
+.check { display: flex; align-items: center; gap: 10rpx; margin: 16rpx 0; }
+.row { border-top: 1rpx solid #d0d9cd; padding: 10rpx 0; }
+.invite, .error { background: #f6e8ba; border-radius: 12rpx; padding: 14rpx; margin-top: 13rpx; }
+.error { background: #f8e1d6; color: #772d14; }
+.signout { margin-top: 36rpx; }

@@ -1,0 +1,13 @@
+{
+  "description": "同好同行社区试点",
+  "projectname": "tonghao-tongxing",
+  "appid": "touristappid",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "minified": true,
+    "postcss": true
+  }
+}

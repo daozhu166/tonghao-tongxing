@@ -1,0 +1,9 @@
+/dist/
+/local/
+.env
+.env.*
+!.env.example
+project.private.config.json
+*.sqlite
+*.sqlite-*
+node_modules/

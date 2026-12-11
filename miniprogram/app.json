@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/home/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "同好同行",
+    "navigationBarBackgroundColor": "#153f32",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f3eb",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#153f32">
+  <title>同好同行 · 社区试点</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./runtime.js"></script>
+  <script defer src="./core.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#screen">跳到内容</a>
+  <header class="header">
+    <div class="shell top">
+      <a class="brand" href="#events"><span aria-hidden="true">同</span>同好同行</a>
+      <div class="top-actions"><button id="type" class="secondary" aria-pressed="false">大字模式</button><button id="signout" class="secondary" hidden>退出登录</button></div>
+    </div>
+  </header>
+  <div class="shell">
+    <div id="environment"></div>
+    <nav id="nav" aria-label="主导航"></nav>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <main id="screen" tabindex="-1"></main>
+    <footer>同好同行 · 社区兴趣与互助</footer>
+  </div>
+</body>
+</html>
